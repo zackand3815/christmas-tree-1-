@@ -52,3 +52,4 @@ git push -u origin main
 - 用了 ES module + 动态 import，**必须 http(s) 访问**；本地双击 `index.html` 会白屏，用 `server.mjs` 或任意静态服务器预览
 - 首次进入需点击一次才播放音乐（浏览器策略）
 - 全部路径为相对路径，部署在 `/<仓库名>/` 子路径下正常
+- 2026-11-29 KV 绑定完成
