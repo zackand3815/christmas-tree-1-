@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#06111c" />
+<title>生成祝福链接 · 极光圣诞树</title>
+<link rel="icon" type="image/png" href="./favicon.png" />
+<style>
+  :root{ color-scheme: dark; }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0; min-height:100vh; padding:40px 20px 80px;
+    background: radial-gradient(ellipse 120% 90% at 50% 0%, #0d2130 0%, #06111c 55%, #030a10 100%);
+    color:#e8f0f7; font:15px/1.7 -apple-system,"Segoe UI","PingFang SC",system-ui,sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  h1{
+    font-family:"Cormorant",Georgia,"Songti SC",serif;
+    font-size:clamp(26px,4vw,38px); font-weight:500; letter-spacing:.06em;
+    margin:0 0 6px; color:#f4ead4;
+  }
+  .sub{ color:#8fa8bd; font-size:13px; letter-spacing:.18em; margin-bottom:30px; }
+  .wrap{ width:min(680px,100%); display:flex; flex-direction:column; gap:16px; }
+  label{ display:block; font-size:12px; letter-spacing:.16em; color:#9db4c8; margin-bottom:6px; }
+  input,textarea{
+    width:100%; padding:12px 14px; border-radius:10px; outline:none;
+    background:rgba(12,26,38,.8); border:1px solid rgba(140,180,210,.3);
+    color:#eaf4ff; font:15px/1.6 inherit; resize:vertical;
+  }
+  input:focus,textarea:focus{ border-color:rgba(226,198,138,.7); box-shadow:0 0 0 3px rgba(226,198,138,.12); }
+  .row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media(max-width:560px){ .row{ grid-template-columns:1fr; } }
+  .btns{ display:flex; gap:12px; flex-wrap:wrap; margin-top:6px; }
+  button{
+    padding:13px 22px; border-radius:10px; cursor:pointer; border:1px solid transparent;
+    font:15px/1 inherit; letter-spacing:.08em; transition:.2s;
+  }
+  .primary{ background:linear-gradient(180deg,#e9d09a,#c9a86a); color:#221806; font-weight:600; }
+  .primary:hover{ filter:brightness(1.07); }
+  .ghost{ background:rgba(255,255,255,.06); color:#cfe0f0; border-color:rgba(150,185,215,.3); }
+  .ghost:hover{ background:rgba(255,255,255,.1); }
+  .out{
+    margin-top:10px; padding:14px 16px; border-radius:10px; word-break:break-all;
+    background:rgba(6,16,24,.85); border:1px dashed rgba(140,180,210,.35);
+    font-family:ui-monospace,Consolas,monospace; font-size:12.5px; color:#a8d4f0; line-height:1.7;
+  }
+  .tip{ color:#7e94a8; font-size:12.5px; line-height:1.8; }
+  .preview{
+    margin-top:8px; padding:22px 24px; border-radius:16px; text-align:center;
+    background:rgba(9,16,26,.7); border:1px solid rgba(226,198,138,.4);
+    font-family:"Cormorant",Georgia,"Songti SC",serif; color:#f3ead6;
+  }
+  .preview .to{ font-size:14px; letter-spacing:.28em; color:rgba(226,198,138,.92); margin-bottom:10px; }
+  .preview .msg{ font-size:19px; line-height:1.8; white-space:pre-line; }
+  .preview .from{ margin-top:12px; font-size:12.5px; letter-spacing:.18em; color:rgba(243,234,214,.6); font-style:italic; }
+  .bar{ width:44px; height:1px; margin:12px auto 0; background:linear-gradient(90deg,transparent,rgba(226,198,138,.6),transparent); }
+  .ok{ color:#9fe8b8; font-size:12.5px; margin-left:4px; }
+</style>
+</head>
+<body>
+  <h1>生成祝福链接</h1>
+  <div class="sub">FILL IN · COPY · SEND</div>
+
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <label>送给谁（称呼）</label>
+        <input id="to" placeholder="妈妈" maxlength="24" />
+      </div>
+      <div>
+        <label>署名（可选）</label>
+        <input id="from" placeholder="小明" maxlength="24" />
+      </div>
+    </div>
+
+    <div>
+      <label>祝福语（换行会保留）</label>
+      <textarea id="msg" rows="4" maxlength="300" placeholder="圣诞快乐！&#10;愿你被这个世界温柔以待。"></textarea>
+    </div>
+
+    <div>
+      <label>预览</label>
+      <div class="preview" id="pv">
+        <div class="to" id="pvTo">致 妈妈</div>
+        <div class="msg" id="pvMsg">圣诞快乐！</div>
+        <div class="bar"></div>
+        <div class="from" id="pvFrom">—— 小明</div>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="gen">生成链接</button>
+      <button class="ghost" id="copy">复制</button>
+      <button class="ghost" id="open">打开看看</button>
+      <span class="ok" id="ok"></span>
+    </div>
+
+    <div class="out" id="out">填写后点「生成链接」</div>
+
+    <div class="tip">
+      · 链接里带 <code>?to=</code> / <code>?msg=</code> / <code>?from=</code>，打开就显示祝福卡片<br />
+      · 换行用 <code>|</code> 分隔，会自动转成多行<br />
+      · 对方点进 3D 场景后，祝福会收进右上角的「💌」小胶囊，随时点开<br />
+      · 卡片是纯前端渲染，不会被浏览器拦，也不会被场景覆盖
+    </div>
+  </div>
+
+<script>
+(function () {
+  var base = location.origin + location.pathname.replace(/share\.html$/, '');
+  var $ = function (id) { return document.getElementById(id); };
+
+  function refresh() {
+    var to = $('to').value.trim(), msg = $('msg').value.trim(), from = $('from').value.trim();
+    $('pvTo').style.display = to ? '' : 'none';
+    $('pvTo').textContent = '致 ' + to;
+    $('pvMsg').textContent = msg || '圣诞快乐！';
+    $('pvFrom').style.display = from ? '' : 'none';
+    $('pvFrom').textContent = '—— ' + from;
+    $('pv').querySelector('.bar').style.display = from ? '' : 'none';
+  }
+  ['to', 'msg', 'from'].forEach(function (id) {
+    $(id).addEventListener('input', refresh);
+  });
+  refresh();
+
+  function build() {
+    var p = [];
+    var to = $('to').value.trim(), msg = $('msg').value.trim(), from = $('from').value.trim();
+    if (to) p.push('to=' + encodeURIComponent(to));
+    if (msg) p.push('msg=' + encodeURIComponent(msg.replace(/\n/g, '|')));
+    if (from) p.push('from=' + encodeURIComponent(from));
+    return p.length ? base + '?' + p.join('&') : base;
+  }
+
+  $('gen').addEventListener('click', function () {
+    var url = build();
+    $('out').textContent = url;
+    $('ok').textContent = '已生成';
+    setTimeout(function () { $('ok').textContent = ''; }, 1800);
+  });
+
+  $('copy').addEventListener('click', function () {
+    var url = build();
+    $('out').textContent = url;
+    var done = function () { $('ok').textContent = '已复制'; setTimeout(function () { $('ok').textContent = ''; }, 1800); };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(done, function () { fallback(url, done); });
+    } else fallback(url, done);
+  });
+
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  $('open').addEventListener('click', function () {
+    window.open(build(), '_blank');
+  });
+})();
+</script>
+</body>
+</html>

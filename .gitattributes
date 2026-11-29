@@ -1,0 +1,7 @@
+*.js -text
+*.mjs -text
+*.css -text
+*.mp3 binary
+*.woff2 binary
+*.png binary
+mediapipe/** -text
